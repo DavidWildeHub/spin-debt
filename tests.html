@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spin Debt tests</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body { margin: 0; padding: 24px; background: #f2fffb; color: #0b1238; font: 16px/1.5 "Trebuchet MS", Verdana, sans-serif; }
+      h1 { margin: 0 0 12px; padding: 10px 14px; background: #16d5d2; }
+      h1.bad { background: #ff2e93; color: #fff; }
+      li.bad { font-weight: 700; color: #b3116a; }
+    </style>
+  </head>
+  <body>
+    <h1 id="sum">The tests did not run. Is rules.js beside this page?</h1>
+    <ol id="list"></ol>
+    <script src="rules.js"></script>
+    <script src="tests.js"></script>
+    <script>
+      document.getElementById('sum').textContent = SUMMARY;
+      if (failed) document.getElementById('sum').className = 'bad';
+      for (const r of RESULTS) {
+        const li = document.createElement('li');
+        li.textContent = r.name + (r.ok ? '' : ': ' + r.why);
+        if (!r.ok) li.className = 'bad';
+        document.getElementById('list').append(li);
+      }
+    </script>
+  </body>
+</html>

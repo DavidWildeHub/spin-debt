@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spin Debt trick lab</title>
+    <meta
+      name="claude:search"
+      content="A playable 3D skateboarding trick prototype. Square kicks the board and borrows spin, circle catches it and moves the leftover spin into the skater, and everything has to be paid back before landing. Plays with a gamepad, keyboard or touch, with live tuning sliders and nine short lessons. Bright turquoise, blue, magenta and yellow cel-shaded look, in the family of Tony Hawk style arcade skating."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Sedgwick+Ave+Display&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas
+      id="gl"
+      role="img"
+      aria-label="A skater in a magenta hoodie rolls down a blue street over ramps, doing flip tricks"
+    ></canvas>
+    <div class="hud" id="score"><b id="total">0</b><span id="best">Best line 0</span></div>
+    <div class="hud" id="bar">
+      <button id="bRules">Rules</button><button id="bTune">Tuning</button
+      ><button id="bSlow" aria-pressed="false">Half speed</button
+      ><button id="bSound" aria-pressed="true">Sound on</button>
+    </div>
+
+    <section class="hud" id="lesson" aria-live="polite">
+      <h2 id="lName"></h2>
+      <p id="lText"></p>
+      <div class="do" id="lDo"></div>
+      <div class="nav"><button id="lPrev">Back</button><span id="lCount"></span><button id="lNext">Next</button></div>
+    </section>
+
+    <div class="hud" id="meter">
+      <div class="l"><span id="mWho">Board owes</span><span id="mNum"></span></div>
+      <div class="t">
+        <div id="mAir"></div>
+        <div id="mSpin"></div>
+      </div>
+    </div>
+    <div class="hud" id="call" aria-hidden="true"></div>
+    <div class="hud" id="line"></div>
+    <div class="hud" id="pad" aria-hidden="true">
+      <div class="st"><u id="pS"></u></div>
+      <div class="k sq" id="pSq">
+        <svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" /></svg>
+      </div>
+      <div class="k ci" id="pCi">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /></svg>
+      </div>
+    </div>
+    <div class="hud" id="demo">Demo run. Press anything to play.</div>
+    <div id="touch">
+      <div id="tStick"><u></u></div>
+      <div class="b" id="tS">
+        <svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" /></svg>
+      </div>
+      <div class="b" id="tC">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /></svg>
+      </div>
+      <div class="b" id="tJ">Jump</div>
+    </div>
+
+    <aside class="panel" id="rules" hidden>
+      <h1>Spin Debt</h1>
+      <ol>
+        <li>
+          <b>Square borrows spin.</b> Left or right is a half turn. Down is a kickflip roll, up is a heelflip roll, a
+          diagonal is both. Stick centred is a kickflip. Taps add up, and opposite taps cancel.
+        </li>
+        <li><b>The board pays first.</b> It is quick and cheap.</li>
+        <li>
+          <b>Circle makes you pay.</b> You grab the board where it is, and the turn it had left turns you instead. You
+          are slower, and a half turn is worth three times as much.
+        </li>
+        <li>
+          <b>Let go to choose.</b> Stick centred puts the board back under your feet. Stick pushed throws it, and the
+          board owes again.
+        </li>
+        <li>
+          <b>Stomp to settle.</b> With the stick centred, tap square in the second half of a roll, as the grip comes up.
+          Whatever was left is cancelled.
+        </li>
+        <li>
+          <b>Every new catch adds one to the multiplier,</b> and so does every stomp. A grab you have already had in
+          this air adds nothing.
+        </li>
+        <li>
+          <b>The ground collects.</b> Yellow or magenta inside the turquoise bar means you have the air for it. Striped
+          red means you don't.
+        </li>
+      </ol>
+      <h3>What the taps add up to</h3>
+      <table id="grid"></table>
+      <h3>What you catch</h3>
+      <table id="grabs"></table>
+      <h3>Controller</h3>
+      <p id="padInfo"></p>
+      <h3>Buttons</h3>
+      <table>
+        <tr>
+          <th>Action</th>
+          <th>Pad</th>
+          <th>Keys</th>
+        </tr>
+        <tr>
+          <td>Aim</td>
+          <td>Left stick or d-pad</td>
+          <td>Arrows or WASD</td>
+        </tr>
+        <tr>
+          <td>Flip</td>
+          <td>Square</td>
+          <td>J or Z</td>
+        </tr>
+        <tr>
+          <td>Grab</td>
+          <td>Circle</td>
+          <td>K or X</td>
+        </tr>
+        <tr>
+          <td>Jump</td>
+          <td>R2 or Cross</td>
+          <td>Space</td>
+        </tr>
+        <tr>
+          <td>Half speed</td>
+          <td>L1</td>
+          <td>H</td>
+        </tr>
+      </table>
+      <div class="row"><button class="act" data-close>Close</button></div>
+    </aside>
+    <aside class="panel" id="tune" hidden>
+      <h1>Tuning</h1>
+      <div class="row chips" id="course"></div>
+      <div id="sliders"></div>
+      <div class="row">
+        <button class="act" id="tReset">Reset all</button><button class="act" id="tCopy">Copy values</button
+        ><button class="act" data-close>Close</button>
+      </div>
+      <textarea id="copyOut" hidden readonly aria-label="Tuning values"></textarea>
+    </aside>
+
+    <!-- Plain script tags on purpose: type="module" and fetch() are blocked when the page is opened from a folder. -->
+    <script src="rules.js"></script>
+    <script src="draw.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
